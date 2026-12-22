@@ -8,19 +8,19 @@ Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer jo
 
 ### Live print monitoring
 
-<img src="screenshots/printing.webp" width="350">
+<img src="screenshots/printing.jpeg" width="350">
 
 ### Temperature monitoring
 
-<img src="screenshots/temperatures.webp" width="350">
+<img src="screenshots/temperatures.jpeg" width="350">
 
 ### Print diagnostics
 
-<img src="screenshots/print-diagnostics.webp" width="350">
+<img src="screenshots/print-diagnostics.jpeg" width="350">
 
 ### Machine diagnostics
 
-<img src="screenshots/machine-diagnostics.webp" width="350">
+<img src="screenshots/machine-diagnostics.jpeg" width="350">
 
 ## What it does
 
