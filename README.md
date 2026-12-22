@@ -4,6 +4,22 @@ Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer jo
 
 **v0.2.1-beta — experimental HA App; Windows engine unchanged.** Third-party community project, not affiliated with Snapmaker, Home Assistant or OrcaSlicer. Based on a working Windows installation developed on one Artisan. v0.2.0-beta was installed through Home Assistant and delivered live printer telemetry. New automatic setup features in v0.2.1-beta have been tested offline only; live upgrade and full print metadata accuracy still need verification.
 
+## Screenshots
+
+### Live print monitoring and temperatures
+
+<p align="center">
+  <img src="screenshots/IMG_0829.jpeg" width="45%">
+  <img src="screenshots/IMG_0830.jpeg" width="45%">
+</p>
+
+### Print and machine diagnostics
+
+<p align="center">
+  <img src="screenshots/IMG_0831.jpeg" width="45%">
+  <img src="screenshots/IMG_0832.jpeg" width="45%">
+</p>
+
 ## What it does
 
 - Reads printer status, dual nozzle and bed temperatures, elapsed time, line counter, position and work speed via SACP (TCP 8888).
