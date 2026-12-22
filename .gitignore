@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Private configuration and credentials
+monitor_config.json
+artisan_config.json
+orca_config.json
+options.json
+artisan_orca_metadata.yaml
+secrets.yaml
+*.xml
+.env
+
+# Logs and backups
+logs/
+*.log
+*.log.*
+*.bak
+*.zip
+
+# Generated dashboards
+*.generated.yaml
+
+# Operating system files
+.DS_Store
+Thumbs.db
