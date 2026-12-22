@@ -1,0 +1,14 @@
+# Offline validation
+- All Python modules compiled.
+- Six unittest cases passed: configuration, G-code immutability and native headers, generated webhook pair, fragmented TCP packet decoding, metadata acceptance/duplicate/stale handling with paused/cancelled transitions, and MQTT discovery payload structure/unique IDs.
+- Paho client was mocked; no broker or printer contacted.
+- HA dashboard parsed as YAML; the actual HA renderer was not used.
+- Source-only scan found none of the original LAN addresses or personal machine/device names.
+- The private Orca webhook is not included. Local settings and credentials are not included.
+- PowerShell installer and task registration not executed in this Linux test environment.
+- Live firmware compatibility, full completed-print comparison and Windows reboot behavior require acceptance testing; see Release-checklist.md.
+
+Reproduce from repository root: python -m unittest discover -s tests
+
+## v0.2.0-beta
+Nine offline tests passed, including App options validation, private config generation, lighting defaults, shared-source equality, and dashboard/discovery entity matching. Repository, app configuration, translations and dashboard YAML parse. Python compilation passed. Docker and PowerShell were unavailable in the test environment; App build, live MQTT discovery, printer connection, dashboard UI and Windows installer remain unverified.

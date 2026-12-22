@@ -1,0 +1,182 @@
+title: Snapmaker Artisan
+views:
+  - title: Printer
+    path: printer
+    icon: mdi:printer-3d
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            content: |
+              # Snapmaker Artisan
+              {% set status = states('sensor.snapmaker_artisan_printer_status') %}
+              {% if status == 'Running' %} 🟢 **PRINTING**
+              {% elif status == 'Idle' %} ⚪ **IDLE — Ready to print**
+              {% elif status == 'Paused' %} 🟠 **PAUSED**
+              {% elif status in ['unknown','unavailable','Offline'] %} 🔴 **OFFLINE**
+              {% else %} **{{ status | upper }}** {% endif %}
+            grid_options:
+              columns: 12
+              rows: auto
+          - type: markdown
+            content: |
+              {% set p = 'sensor.snapmaker_artisan_' %}
+              {% set progress = states(p ~ 'print_progress') %}
+              {% set status = states(p ~ 'printer_status') %}
+              {% set finish = as_datetime(states(p ~ 'estimated_completion'), none) %}
+              {% macro duration(entity) -%}
+                {%- if is_number(states(entity)) -%}
+                  {%- set factor = {'s': 1/60, 'min': 1, 'h': 60, 'd': 1440}.get(state_attr(entity, 'unit_of_measurement'), 60) -%}
+                  {%- set minutes = (states(entity) | float(0) * factor) | round(0) | int -%}
+                  {{ minutes // 60 }}h {{ '%02d' | format(minutes % 60) }}m
+                {%- else -%} — {%- endif -%}
+              {%- endmacro %}
+
+              ### Current print
+              **{{ states(p ~ 'current_print_filename') if has_value(p ~ 'current_print_filename') else 'Filename unavailable' }}**
+
+              {% if is_number(progress) %}
+              {% set percent = [0, [100, progress | float(0)] | min] | max %}
+              {% set bars = (percent / 10) | int %}
+              **{{ percent | round(1) }}% complete**
+
+              {{ '🟩' * bars }}{{ '⬜' * (10 - bars) }}
+              {% else %}
+              *{{ states(p ~ 'print_information_status') }}*
+              {% endif %}
+
+              | Print information | |
+              |:---|---:|
+              | Elapsed | **{{ duration(p ~ 'elapsed_print_time') }}** |
+              | Remaining | **{{ duration(p ~ 'remaining_print_time') }}** |
+              | Estimated finish | **{{ as_local(finish).strftime('%d %b, %H:%M') if finish and status in ['Running','Resuming'] else '—' }}** |
+              | Original estimate | {{ duration(p ~ 'original_estimated_duration') }} |
+            visibility:
+              - condition: state
+                entity: sensor.snapmaker_artisan_printer_status
+                state: [Running, Paused, Starting, Finishing, Pausing, Recovering, Resuming]
+            grid_options:
+              columns: 12
+              rows: auto
+          - type: tile
+            entity: binary_sensor.snapmaker_artisan_printer_connection
+            name: Printer
+            color: green
+          - type: tile
+            entity: binary_sensor.snapmaker_artisan_monitoring_service
+            name: Monitor
+            color: green
+      - type: grid
+        cards:
+          - type: heading
+            heading: Enclosure
+            icon: mdi:printer-3d
+          - type: tile
+            entity: binary_sensor.snapmaker_artisan_enclosure_door
+            name: Door
+            color: orange
+          - type: tile
+            entity: binary_sensor.snapmaker_artisan_extraction_fan
+            name: Extraction fan
+            color: green
+          - type: tile
+            entity: light.snapmaker_artisan_enclosure_light
+            name: Enclosure light
+            features:
+              - type: light-brightness
+            grid_options:
+              columns: 12
+              rows: auto
+          - type: tile
+            entity: switch.snapmaker_artisan_automatic_door_lighting
+            name: Automatic door lighting
+            grid_options:
+              columns: 12
+              rows: auto
+          - type: tile
+            entity: sensor.snapmaker_artisan_extraction_fan_speed
+          - type: tile
+            entity: sensor.snapmaker_artisan_stale_subscriptions
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperatures
+            icon: mdi:thermometer
+          - type: markdown
+            content: |
+              {% set p = 'sensor.snapmaker_artisan_' %}
+              | Heater | Actual | Target |
+              |:---|---:|---:|
+              | Left nozzle | {{ states(p ~ 'left_nozzle_temperature') }} °C | {{ states(p ~ 'left_nozzle_target') }} °C |
+              | Right nozzle | {{ states(p ~ 'right_nozzle_temperature') }} °C | {{ states(p ~ 'right_nozzle_target') }} °C |
+              | Bed zone 0 | {{ states(p ~ 'bed_zone_0_temperature') }} °C | {{ states(p ~ 'bed_zone_0_target') }} °C |
+              | Bed zone 1 | {{ states(p ~ 'bed_zone_1_temperature') }} °C | {{ states(p ~ 'bed_zone_1_target') }} °C |
+            grid_options:
+              columns: 12
+              rows: auto
+          - type: history-graph
+            title: Nozzle temperatures
+            hours_to_show: 2
+            entities:
+              - sensor.snapmaker_artisan_left_nozzle_temperature
+              - sensor.snapmaker_artisan_right_nozzle_temperature
+            grid_options:
+              columns: 12
+              rows: auto
+  - title: Diagnostics
+    path: diagnostics
+    icon: mdi:wrench-cog
+    type: sections
+    max_columns: 1
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            title: Connection and print information
+            entities:
+              - binary_sensor.snapmaker_artisan_monitoring_service
+              - binary_sensor.snapmaker_artisan_printer_connection
+              - sensor.snapmaker_artisan_printer_status_code
+              - sensor.snapmaker_artisan_printer_status_detail
+              - sensor.snapmaker_artisan_stale_subscriptions
+              - sensor.snapmaker_artisan_print_information_status
+              - sensor.snapmaker_artisan_current_print_filename
+              - sensor.snapmaker_artisan_total_g_code_lines
+              - sensor.snapmaker_artisan_current_g_code_line
+              - sensor.snapmaker_artisan_print_progress
+              - sensor.snapmaker_artisan_elapsed_print_time
+              - sensor.snapmaker_artisan_remaining_print_time
+              - sensor.snapmaker_artisan_original_estimated_duration
+              - sensor.snapmaker_artisan_estimated_completion
+            grid_options:
+              columns: 12
+          - type: entities
+            title: Machine position
+            entities:
+              - sensor.snapmaker_artisan_x_position
+              - sensor.snapmaker_artisan_y_position
+              - sensor.snapmaker_artisan_z_position
+              - sensor.snapmaker_artisan_work_speed_1
+              - sensor.snapmaker_artisan_work_speed_2
+            grid_options:
+              columns: 12
+          - type: entities
+            title: Enclosure diagnostics
+            entities:
+              - sensor.snapmaker_artisan_enclosure_data
+              - binary_sensor.snapmaker_artisan_enclosure_door
+              - binary_sensor.snapmaker_artisan_extraction_fan
+              - sensor.snapmaker_artisan_extraction_fan_speed
+            grid_options:
+              columns: 12
+          - type: history-graph
+            title: Bed temperatures
+            hours_to_show: 2
+            entities:
+              - sensor.snapmaker_artisan_bed_zone_0_temperature
+              - sensor.snapmaker_artisan_bed_zone_1_temperature
+            grid_options:
+              columns: 12
+              rows: auto

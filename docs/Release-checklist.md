@@ -1,0 +1,13 @@
+# Release checklist (before making the GitHub repository public)
+- [x] Imported current deployed scripts and anonymised local settings.
+- [x] Preserved original SACP MIT copyright and attribution.
+- [ ] Confirm project copyright/licence with owner and review third-party notices.
+- [ ] Install and build the local HA OS App; verify startup, stop, restart, options and generated dashboard.
+- [ ] Run clean Windows install in separate location/host, test startup without login and stop/uninstall.
+- [ ] Verify MQTT discovery against real HA; validate dashboard rendering on phone and desktop.
+- [ ] Verify telemetry, disconnects and recovery while idle, then print.
+- [ ] Verify manual light control and automatic door lighting.
+- [ ] Verify full print progress, actual line count, ETA accuracy, cancellation and pause handling.
+- [ ] Test a second firmware/printer if available; report only verified combinations.
+- [ ] Secret scan and review all files before creating public Git history.
+- [ ] Publish under jellmers/snapmaker-artisan-ha-monitor after user approves.

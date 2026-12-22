@@ -1,0 +1,36 @@
+name: Snapmaker Artisan Monitor
+version: "0.2.0-beta"
+slug: artisan_monitor
+description: Local Artisan telemetry, enclosure lighting and optional OrcaSlicer print estimates
+url: https://github.com/jellmers/snapmaker-artisan-ha-monitor
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: manual
+init: true
+map:
+  - type: app_config
+    read_only: false
+options:
+  printer_host: ""
+  device_name: Snapmaker Artisan
+  device_id: snapmaker_artisan
+  base_topic: snapmaker/artisan
+  mqtt_host: core-mosquitto
+  mqtt_port: 1883
+  mqtt_username: ""
+  mqtt_password: ""
+  auto_light_enabled: false
+  auto_light_brightness: 100
+schema:
+  printer_host: str
+  device_name: str
+  device_id: str
+  base_topic: str
+  mqtt_host: str
+  mqtt_port: port
+  mqtt_username: str
+  mqtt_password: password
+  auto_light_enabled: bool
+  auto_light_brightness: int(1,100)

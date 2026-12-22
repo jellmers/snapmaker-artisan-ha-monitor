@@ -1,0 +1,11 @@
+{
+  "printer_host": "REPLACE_PRINTER_IP",
+  "mqtt_host": "REPLACE_MQTT_IP",
+  "mqtt_port": 1883,
+  "mqtt_username": "snapmaker_monitor",
+  "device_name": "Snapmaker Artisan",
+  "device_id": "snapmaker_artisan",
+  "base_topic": "snapmaker/artisan",
+  "auto_light_enabled": false,
+  "auto_light_brightness": 100
+}

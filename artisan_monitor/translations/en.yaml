@@ -1,0 +1,31 @@
+configuration:
+  printer_host:
+    name: Printer IP address or hostname
+    description: Local address of the Snapmaker Artisan (TCP 8888).
+  device_name:
+    name: Printer name
+    description: Display name in Home Assistant and on the generated dashboard.
+  device_id:
+    name: Stable device ID
+    description: Lowercase letters, digits or underscores. Do not change after discovery.
+  base_topic:
+    name: MQTT topic prefix
+    description: Must be unique for each monitored printer.
+  mqtt_host:
+    name: MQTT broker
+    description: Use core-mosquitto for the official Mosquitto App, or your broker address.
+  mqtt_port:
+    name: MQTT port
+    description: Plaintext MQTT port on your trusted network.
+  mqtt_username:
+    name: MQTT username
+    description: Dedicated Home Assistant MQTT account.
+  mqtt_password:
+    name: MQTT password
+    description: Saved privately by Home Assistant. Do not share configuration exports.
+  auto_light_enabled:
+    name: Automatic Door Light
+    description: Turn the enclosure light on when the door opens, and off when it closes if the monitor turned it on.
+  auto_light_brightness:
+    name: Automatic door light brightness
+    description: Brightness from 1 to 100 percent.
