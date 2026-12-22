@@ -12,3 +12,6 @@ Reproduce from repository root: python -m unittest discover -s tests
 
 ## v0.2.0-beta
 Nine offline tests passed, including App options validation, private config generation, lighting defaults, shared-source equality, and dashboard/discovery entity matching. Repository, app configuration, translations and dashboard YAML parse. Python compilation passed. Docker and PowerShell were unavailable in the test environment; App build, live MQTT discovery, printer connection, dashboard UI and Windows installer remain unverified.
+
+## v0.2.1-beta
+16 offline tests passed, including mocked Supervisor discovery, simulated dashboard WebSocket requests, exact MQTT registry mapping (including renamed IDs), collision protection and manual fallback. App schema/translations/dashboard YAML parsed. The previous v0.2.0 was installed on HA OS and received live Artisan telemetry. The new container, MQTT service discovery and dashboard creation are not yet verified in a live HA environment.

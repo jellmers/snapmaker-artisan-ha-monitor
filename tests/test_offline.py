@@ -129,6 +129,23 @@ class Offline(unittest.TestCase):
             self.assertIn(entity,entity_ids)
         for suffix in re.findall(r"p ~ '([a-z0-9_]+)'",dashboard):
             self.assertIn("sensor.snapmaker_artisan_"+suffix,entity_ids)
+        # Full dashboard preflight with old, migrated or user-renamed entity IDs.
+        from importlib.util import spec_from_file_location, module_from_spec
+        spec = spec_from_file_location("dashboard_check", ROOT / "artisan_monitor/dashboard_install.py")
+        installer = module_from_spec(spec)
+        spec.loader.exec_module(installer)
+        expected = installer.expected_entities()
+        self.assertEqual(set(expected), entity_ids)
+        registry = [{"entity_id": name.replace("snapmaker_artisan_", "existing_printer_"),
+                     "platform":"mqtt", "unique_id": identity[1]}
+                    for name, identity in expected.items()]
+        rendered = installer.dashboard_with_registry(dashboard, "snapmaker_artisan", expected, registry)
+        import yaml
+        self.assertIsInstance(yaml.safe_load(rendered)["views"], list)
+        self.assertIn("sensor.existing_printer_elapsed_print_time", rendered)
+        self.assertIn("binary_sensor.existing_printer_printer_connection", rendered)
+        self.assertNotIn("p ~ '", rendered)
+
 
 if __name__ == '__main__':
     unittest.main()

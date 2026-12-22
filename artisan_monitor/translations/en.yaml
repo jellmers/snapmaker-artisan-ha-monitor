@@ -11,18 +11,27 @@ configuration:
   base_topic:
     name: MQTT topic prefix
     description: Must be unique for each monitored printer.
+  mqtt_mode:
+    name: MQTT connection mode
+    description: Auto obtains the broker credentials from Supervisor; manual is for an external broker.
+  create_dashboard:
+    name: Create Home Assistant dashboard
+    description: Optional. Creates a new dashboard once; never replaces an existing dashboard or changes its name or layout.
+  dashboard_sidebar:
+    name: Show new dashboard in sidebar
+    description: Applies only when creating a new dashboard.
   mqtt_host:
     name: MQTT broker
-    description: Use core-mosquitto for the official Mosquitto App, or your broker address.
+    description: Manual mode only. Leave blank in auto mode.
   mqtt_port:
     name: MQTT port
-    description: Plaintext MQTT port on your trusted network.
+    description: Manual mode only; defaults to 1883.
   mqtt_username:
     name: MQTT username
-    description: Dedicated Home Assistant MQTT account.
+    description: Manual mode only. Dedicated MQTT account.
   mqtt_password:
     name: MQTT password
-    description: Saved privately by Home Assistant. Do not share configuration exports.
+    description: Manual mode only. Do not share configuration exports.
   auto_light_enabled:
     name: Automatic Door Light
     description: Turn the enclosure light on when the door opens, and off when it closes if the monitor turned it on.

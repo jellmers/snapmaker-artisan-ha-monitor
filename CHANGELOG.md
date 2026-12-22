@@ -1,4 +1,11 @@
 # Changelog
+## v0.2.1-beta
+- Automatic MQTT service discovery and optional manual settings.
+- Optional non-overwriting native dashboard creation using the HA Core proxy and actual registry IDs.
+- Added one-click repository installation link and upgrade instructions.
+- Shared monitoring engine and Windows version unchanged.
+- New functionality tested offline, live upgrade pending.
+
 ## v0.2.0-beta
 - Added HA OS App, local repository metadata, deployment instructions and translated option names.
 - Configurable printer display name and automatic door lighting for both installers; generated dashboard names and stable entity IDs.

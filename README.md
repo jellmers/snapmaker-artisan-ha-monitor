@@ -2,7 +2,7 @@
 
 Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer job estimates for Home Assistant.
 
-**v0.2.0-beta — experimental HA App and Windows release.** Third-party community project, not affiliated with Snapmaker, Home Assistant or OrcaSlicer. Based on a working Windows installation developed on one Artisan. This portable version has been tested offline; HA App installation, Windows installation and live metadata matching require hardware acceptance testing before a public release.
+**v0.2.1-beta — experimental HA App; Windows engine unchanged.** Third-party community project, not affiliated with Snapmaker, Home Assistant or OrcaSlicer. Based on a working Windows installation developed on one Artisan. v0.2.0-beta was installed through Home Assistant and delivered live printer telemetry. New automatic setup features in v0.2.1-beta have been tested offline only; live upgrade and full print metadata accuracy still need verification.
 
 ## What it does
 
@@ -21,9 +21,11 @@ Artisan ↔ monitor (SACP) → MQTT → HA dashboard
 
 ## Quick start (Home Assistant OS App — recommended)
 
-Run the monitor directly inside Home Assistant OS, including HA OS in a VM. No external monitoring computer is required. The App uses your MQTT broker and provides a configuration screen for the printer name, address, credentials, automatic door lighting and brightness.
+Run the monitor directly inside Home Assistant OS, including HA OS in a VM. No external monitoring computer is required. The App automatically discovers a Supervisor-provided MQTT broker, and provides settings for printer name, address, automatic door lighting and brightness. Manual MQTT settings remain optional for external brokers. Enable dashboard creation only if you want a new dashboard.
 
-For local beta testing and future App store installation, follow [Home Assistant App setup](docs/Home-Assistant-App.md). Stop any existing Windows monitor before starting the App. The local build and runtime have not yet been verified on HA OS.
+[Add the repository to your Home Assistant App store](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fjellmers%2Fsnapmaker-artisan-ha-monitor).
+
+Follow [Home Assistant App setup](docs/Home-Assistant-App.md). Stop any existing Windows monitor before starting the App. Dashboard creation uses opt-in Core API calls; the App requests administrator-level Core API access even if the option is off. It never edits existing dashboard storage.
 
 ## Quick start (Windows)
 
