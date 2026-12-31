@@ -15,3 +15,6 @@ Nine offline tests passed, including App options validation, private config gene
 
 ## v0.2.1-beta
 16 offline tests passed, including mocked Supervisor discovery, simulated dashboard WebSocket requests, exact MQTT registry mapping (including renamed IDs), collision protection and manual fallback. App schema/translations/dashboard YAML parsed. The previous v0.2.0 was installed on HA OS and received live Artisan telemetry. The new container, MQTT service discovery and dashboard creation are not yet verified in a live HA environment.
+
+## v0.2.2-beta
+21 offline unit tests passed (16 existing and five new). New tests parse the blueprint YAML with a local !input constructor, exercise the actual Jinja templates for quiet-hour boundaries and custom cutoffs, validate the iOS payload branches and notification service guard, and check event sequences including pause/resume and terminal-to-idle suppression. Python compilation passed. Reproduce with `python -m unittest discover -s tests -v` in an environment with PyYAML and Jinja2 installed. This is not a Home Assistant schema validation, actual automation execution, iPhone push test or live App upgrade. These still need acceptance testing.

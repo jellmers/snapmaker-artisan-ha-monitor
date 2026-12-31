@@ -2,7 +2,7 @@
 
 Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer job estimates for Home Assistant.
 
-**v0.2.1-beta — experimental HA App; Windows engine unchanged.** Third-party community project, not affiliated with Snapmaker, Home Assistant or OrcaSlicer. Based on a working Windows installation developed on one Artisan. v0.2.0-beta was installed through Home Assistant and delivered live printer telemetry. New automatic setup features in v0.2.1-beta have been tested offline only; live upgrade and full print metadata accuracy still need verification.
+**v0.2.2-beta — experimental HA App; Windows engine unchanged.** Third-party community project, not affiliated with Snapmaker, Home Assistant or OrcaSlicer. Based on a working Windows installation developed on one Artisan. v0.2.0-beta was installed through Home Assistant and delivered live printer telemetry. New automatic setup features in v0.2.1-beta and the optional notification blueprint in v0.2.2-beta have been tested offline only; live upgrade, notification delivery and full print metadata accuracy still need verification.
 
 ## Screenshots
 
@@ -27,6 +27,7 @@ Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer jo
 - Reports connection and subscription diagnostics; reconnects and rotates local logs.
 - Optional OrcaSlicer metadata supplies filename, line count, original estimate and estimated remaining time. A local HA webhook relays metadata to MQTT.
 - A native HA dashboard displays print progress while active.
+- Optional iPhone print-status notifications with editable quiet hours and daytime Critical Alerts.
 
 No cloud service, printer firmware modification, additional print-control commands or automatic print restart are required. The monitor is not a safety device. Do not rely on it to supervise an unattended printer.
 
@@ -64,7 +65,8 @@ The Windows installer is untested on a clean Windows host. If local script polic
 
 - [Home Assistant App setup](docs/Home-Assistant-App.md)
 - [Installation and configuration](docs/Installation.md)
-- [OrcaSlicer metadata](docs/OrcaSlicer.md)
+- [OrcaSlicer metadata and persistent process preset setup](docs/OrcaSlicer.md)
+- [Optional iPhone printer notifications and quiet hours](docs/Notifications.md)
 - [Troubleshooting](docs/Troubleshooting.md)
 - [Protocol and limitations](docs/SACP-Protocol.md)
 - [Release test checklist](docs/Release-checklist.md)

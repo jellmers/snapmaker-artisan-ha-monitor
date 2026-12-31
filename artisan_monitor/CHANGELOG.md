@@ -1,3 +1,9 @@
+## 0.2.2-beta
+- Optional iOS print notification blueprint (configured in HA Automations, not automatically installed).
+- Configurable quiet hours, separate weekday/weekend morning cutoffs, optional daytime Critical Alerts.
+- Improved OrcaSlicer process preset instructions; existing metadata script remains required.
+- Monitoring engine, dashboard installer and MQTT setup unchanged. Live blueprint testing pending.
+
 ## 0.2.1-beta
 - Automatic MQTT credential discovery via Supervisor, with optional manual broker settings.
 - Optional creation of a native HA dashboard; uses actual MQTT entity IDs; never replaces existing dashboards.

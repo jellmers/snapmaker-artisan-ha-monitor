@@ -1,5 +1,5 @@
 name: Snapmaker Artisan Monitor
-version: "0.2.1-beta"
+version: "0.2.2-beta"
 slug: artisan_monitor
 description: Local Artisan telemetry, enclosure lighting and optional OrcaSlicer print estimates
 url: https://github.com/jellmers/snapmaker-artisan-ha-monitor
