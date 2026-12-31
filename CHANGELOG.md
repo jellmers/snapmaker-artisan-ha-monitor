@@ -1,9 +1,10 @@
 # Changelog
 ## v0.2.2-beta
 - Added an optional iOS print status notification blueprint with configurable quiet hours and daytime Critical Alerts.
+- Added optional existing notification and print-active helpers plus per-event switches.
 - Documented persistent OrcaSlicer user process presets and experimental plugin status.
 - Existing monitoring engine, MQTT and dashboard installer unchanged.
-- 21 offline tests passed; live blueprint and App upgrade validation pending.
+- 24 offline tests passed; live blueprint and App upgrade validation pending.
 
 ## v0.2.1-beta
 - Automatic MQTT service discovery and optional manual settings.

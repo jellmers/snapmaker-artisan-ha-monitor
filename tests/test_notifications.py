@@ -28,7 +28,7 @@ def render(template, **variables):
 
 def event_ids(*states):
     return [t["id"] for old, new in zip(states, states[1:])
-            for t in BLUEPRINT["triggers"] if old in t["from"] and new == t["to"]]
+            for t in BLUEPRINT["triggers"] if "from" in t and old in t["from"] and new == t["to"]]
 
 
 class NotificationTests(unittest.TestCase):
@@ -49,7 +49,7 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(event_ids("unknown", "Idle"), [])
 
     def test_quiet_boundaries(self):
-        quiet = BLUEPRINT["actions"][0]["variables"]["quiet_now"]
+        quiet = BLUEPRINT["actions"][-2]["variables"]["quiet_now"]
         defaults = dict(quiet_enabled=True, quiet_start="22:00:00",
                         weekday_end="08:00:00", weekend_end="09:30:00")
         for moment, expected in [
@@ -71,7 +71,7 @@ class NotificationTests(unittest.TestCase):
                                     now=lambda: datetime(2027, 1, 2, 9, 45))).strip(), "True")
 
     def test_payloads_and_priority(self):
-        actions = BLUEPRINT["actions"][1]
+        actions = BLUEPRINT["actions"][-1]
         silent, critical = actions["choose"]
         self.assertEqual(silent["conditions"], "{{ quiet_now }}")
         self.assertEqual(silent["sequence"][0]["data"]["data"]["push"],
@@ -87,8 +87,51 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(actions["default"][0]["data"]["data"]["push"]["interruption-level"], "active")
 
     def test_service_guard(self):
-        cond = BLUEPRINT["conditions"][0]["value_template"]
+        cond = BLUEPRINT["actions"][2]["value_template"]
         for service, expected in [("notify.mobile_app_test_phone", True), ("notify.notify", False),
                                   ("switch.turn_on", False), ("notify.mobile_app_", False)]:
             self.assertEqual(render(cond, notify_service=service, trigger=SimpleNamespace(id="running")), expected)
         self.assertFalse(render(cond, notify_service="notify.mobile_app_test_phone"))
+
+    def test_optional_helpers(self):
+        inputs = BLUEPRINT["blueprint"]["input"]
+        for key in ("notification_helpers", "active_helpers"):
+            self.assertEqual(inputs[key]["default"], [])
+            self.assertTrue(inputs[key]["selector"]["entity"]["multiple"])
+        condition = BLUEPRINT["actions"][4]["value_template"]
+        for states, expected in [({}, True), ({"input_boolean.alerts": "on"}, True),
+                                 ({"input_boolean.alerts": "off"}, False),
+                                 ({"input_boolean.alerts": "unavailable"}, False),
+                                 ({"input_boolean.alerts": "on", "input_boolean.extra": "off"}, False)]:
+            self.assertEqual(str(render(condition, notification_helpers=list(states),
+                                        is_state=lambda entity, value: states[entity] == value)).strip(), str(expected))
+
+    def test_sync_activity(self):
+        action = BLUEPRINT["actions"][0]["variables"]["activity_state"]
+        for status, expected in [
+            ("Starting", "on"), ("Running", "on"), ("Pausing", "on"), ("Paused", "on"),
+            ("Resuming", "on"), ("Recovering", "on"), ("Stopping", "on"), ("Finishing", "on"),
+            ("Idle", "off"), ("Stopped", "off"), ("Completed", "off"),
+            ("unavailable", "unknown"), ("unknown", "unknown"),
+        ]:
+            self.assertEqual(str(render(action, printer_status="sensor.test", states=lambda _: status)).strip(), expected)
+        sync = BLUEPRINT["actions"][1]
+        self.assertFalse(render(sync["if"][0]["value_template"], activity_state="unknown"))
+        repeat = sync["then"][0]["repeat"]
+        self.assertEqual(render(repeat["for_each"], active_helpers=["input_boolean.active", "input_boolean.alerts"],
+                                notification_helpers=["input_boolean.alerts"]), ["input_boolean.active"])
+        self.assertEqual(render(repeat["for_each"], active_helpers=[], notification_helpers=[]), [])
+        inner = repeat["sequence"][0]["if"][0]["value_template"]
+        for old, desired, expected in [("on", "off", True), ("off", "on", True), ("on", "on", False), ("unavailable", "off", False)]:
+            self.assertEqual(render(inner, activity_state=desired, repeat=SimpleNamespace(item="input_boolean.active"),
+                                   states=lambda _: old, is_state=lambda _, value: old == value), expected)
+        guard = BLUEPRINT["actions"][2]["value_template"]
+        self.assertFalse(render(guard, trigger=SimpleNamespace(id="sync"), notify_service="notify.mobile_app_test_phone"))
+
+    def test_event_switches(self):
+        condition = BLUEPRINT["actions"][3]["value_template"]
+        flags = {f"alert_{event}": True for event in ("running", "paused", "stopped", "completed", "idle")}
+        for event in ("running", "paused", "stopped", "completed", "idle"):
+            self.assertTrue(BLUEPRINT["blueprint"]["input"][f"alert_{event}"]["default"])
+            self.assertTrue(render(condition, trigger=SimpleNamespace(id=event), **flags))
+            self.assertFalse(render(condition, trigger=SimpleNamespace(id=event), **{**flags, f"alert_{event}": False}))

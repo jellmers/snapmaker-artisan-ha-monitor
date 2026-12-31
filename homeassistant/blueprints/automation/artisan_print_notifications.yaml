@@ -3,7 +3,8 @@ blueprint:
   description: >-
     Optional iOS Companion App alerts for printer status transitions.
     Quiet hours apply to every alert, including stopped and paused.
-    Disable existing print-status alerts before enabling this automation.
+    Optional switches can reuse existing notification and print-active helpers.
+    Disable duplicate print-status and pause alerts when migrating.
     Not a safety monitor.
   domain: automation
   homeassistant:
@@ -26,6 +27,51 @@ blueprint:
       default: Snapmaker Artisan
       selector:
         text: {}
+    notification_helpers:
+      name: Printer notifications on/off helper (optional)
+      description: Select existing input booleans that must all be on to send alerts. Leave empty to always allow enabled alerts.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: input_boolean
+    active_helpers:
+      name: Print active helper (optional)
+      description: >-
+        Select existing input booleans to keep synchronized with printer status.
+        Do not select the notification on/off helper here.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: input_boolean
+    alert_running:
+      name: Notify when printing starts
+      default: true
+      selector:
+        boolean: {}
+    alert_paused:
+      name: Notify when printing pauses
+      default: true
+      selector:
+        boolean: {}
+    alert_stopped:
+      name: Notify when printing stops
+      default: true
+      selector:
+        boolean: {}
+    alert_completed:
+      name: Notify when printing completes
+      default: true
+      selector:
+        boolean: {}
+    alert_idle:
+      name: Notify when printing ends without confirmed completion
+      default: true
+      selector:
+        boolean: {}
     quiet_enabled:
       name: Enable quiet hours
       default: true
@@ -84,7 +130,24 @@ triggers:
     to: "Idle"
     id: idle
 
+  # Reconcile helpers even for transitions that should not send a notification.
+  - trigger: state
+    entity_id: !input printer_status
+    to: ["Idle", "Starting", "Running", "Pausing", "Paused", "Resuming", "Recovering", "Stopping", "Finishing", "Stopped", "Completed"]
+    id: sync
+  - trigger: homeassistant
+    event: start
+    id: sync
+
 variables:
+  printer_status: !input printer_status
+  notification_helpers: !input notification_helpers
+  active_helpers: !input active_helpers
+  alert_running: !input alert_running
+  alert_paused: !input alert_paused
+  alert_stopped: !input alert_stopped
+  alert_completed: !input alert_completed
+  alert_idle: !input alert_idle
   notify_service: !input notify_action
   quiet_enabled: !input quiet_enabled
   quiet_start: !input quiet_start
@@ -92,14 +155,48 @@ variables:
   weekend_end: !input weekend_end
   daytime_critical: !input daytime_critical
 
-conditions:
+actions:
+  # Synchronize independently of notification permission, event switches, and phone configuration.
+  # Never clear on unavailable/unknown: the printer may still be running.
+  - variables:
+      activity_state: >-
+        {% set status = states(printer_status) %}
+        {{ 'on' if status in ['Starting', 'Running', 'Pausing', 'Paused', 'Resuming', 'Recovering', 'Stopping', 'Finishing']
+           else 'off' if status in ['Idle', 'Stopped', 'Completed'] else 'unknown' }}
+  - if:
+      - condition: template
+        value_template: "{{ activity_state in ['on', 'off'] }}"
+    then:
+      - repeat:
+          for_each: "{{ active_helpers | reject('in', notification_helpers) | list }}"
+          sequence:
+            - if:
+                - condition: template
+                  value_template: "{{ states(repeat.item) in ['on', 'off'] and not is_state(repeat.item, activity_state) }}"
+              then:
+                - action: "{{ 'input_boolean.turn_on' if activity_state == 'on' else 'input_boolean.turn_off' }}"
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ repeat.item }}"
+  # A manual Run actions or a sync event only reconciles helpers; it never sends an alert.
   - condition: template
     value_template: >-
       {{ trigger is defined and trigger.id is defined and
          trigger.id in ['running', 'paused', 'stopped', 'completed', 'idle'] and
          notify_service is match('^notify[.]mobile_app_[a-z0-9_]+$') }}
-
-actions:
+  - condition: template
+    value_template: >-
+      {{ {'running': alert_running, 'paused': alert_paused, 'stopped': alert_stopped,
+          'completed': alert_completed, 'idle': alert_idle}[trigger.id] }}
+  - condition: template
+    value_template: >-
+      {% set ns = namespace(enabled=true) %}
+      {% for entity in notification_helpers %}
+        {% if not is_state(entity, 'on') %}
+          {% set ns.enabled = false %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.enabled }}
   - variables:
       notification_message: >-
         {{ {'running': '🟢 Printing has started.',

@@ -27,7 +27,7 @@ Local Snapmaker Artisan telemetry, enclosure lighting and optional OrcaSlicer jo
 - Reports connection and subscription diagnostics; reconnects and rotates local logs.
 - Optional OrcaSlicer metadata supplies filename, line count, original estimate and estimated remaining time. A local HA webhook relays metadata to MQTT.
 - A native HA dashboard displays print progress while active.
-- Optional iPhone print-status notifications with editable quiet hours and daytime Critical Alerts.
+- Optional iPhone print-status notifications with editable quiet hours, daytime Critical Alerts, optional existing helpers and individual event switches.
 
 No cloud service, printer firmware modification, additional print-control commands or automatic print restart are required. The monitor is not a safety device. Do not rely on it to supervise an unattended printer.
 
