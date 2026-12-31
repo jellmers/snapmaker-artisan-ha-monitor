@@ -1,0 +1,311 @@
+blueprint:
+  name: Snapmaker Artisan - iPhone print notifications
+  description: >-
+    Optional iOS Companion App alerts for printer status transitions.
+    Quiet hours apply to every alert, including stopped and paused.
+    Optional switches can reuse existing notification and print-active helpers.
+    Disable duplicate print-status and pause alerts when migrating.
+    Not a safety monitor.
+  domain: automation
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    printer_status:
+      name: Printer status sensor
+      description: Select the Artisan MQTT printer status sensor (Running, Paused, etc.).
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    notify_action:
+      name: iPhone notification action
+      description: Enter your actual iOS Companion App action, e.g. notify.mobile_app_my_iphone.
+      selector:
+        text: {}
+    notification_title:
+      name: Notification title
+      default: Snapmaker Artisan
+      selector:
+        text: {}
+    existing_helpers:
+      name: Existing dashboard helpers
+      icon: mdi:toggle-switch-outline
+      collapsed: true
+      input:
+        notification_helpers:
+          name: Printer notifications on/off helper (optional)
+          description: Select existing input booleans that must all be on to send alerts. Leave empty to always allow enabled alerts.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: input_boolean
+        active_helpers:
+          name: Print active helper (optional)
+          description: >-
+            Select existing input booleans to keep synchronized with printer status.
+            Do not select the notification on/off helper here.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: input_boolean
+    event_settings:
+      name: Print notifications
+      icon: mdi:bell-outline
+      collapsed: true
+      input:
+        alert_running:
+          name: Notify when printing starts
+          default: true
+          selector:
+            boolean: {}
+        alert_paused:
+          name: Notify when printing pauses
+          default: true
+          selector:
+            boolean: {}
+        alert_stopped:
+          name: Notify when printing stops
+          default: true
+          selector:
+            boolean: {}
+        alert_completed:
+          name: Notify when printing completes
+          default: true
+          selector:
+            boolean: {}
+        alert_idle:
+          name: Notify when printing ends without confirmed completion
+          default: true
+          selector:
+            boolean: {}
+    quiet_settings:
+      name: Quiet hours
+      icon: mdi:weather-night
+      collapsed: false
+      input:
+        quiet_enabled:
+          name: Enable quiet hours
+          default: true
+          selector:
+            boolean: {}
+        quiet_start:
+          name: Quiet hours start (every evening)
+          default: "22:00:00"
+          selector:
+            time: {}
+        weekday_end:
+          name: Monday to Friday morning
+          default: "08:00:00"
+          selector:
+            time: {}
+        weekend_end:
+          name: Saturday and Sunday morning
+          default: "09:30:00"
+          selector:
+            time: {}
+    daytime_settings:
+      name: Daytime Critical Alerts
+      icon: mdi:volume-high
+      collapsed: true
+      input:
+        daytime_critical:
+          name: Override silent mode during the day
+          description: >-
+            Use iOS Critical Alerts for pause, stop and end events outside quiet hours.
+            Requires permission on the phone. Start alerts remain ordinary.
+          default: false
+          selector:
+            boolean: {}
+        paused_volume:
+          name: Paused alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 80
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        stopped_volume:
+          name: Stopped alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 100
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        completed_volume:
+          name: Completed alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 50
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        idle_volume:
+          name: Unconfirmed idle alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 50
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+
+mode: queued
+max: 20
+triggers:
+  - trigger: state
+    entity_id: !input printer_status
+    from: ["Idle", "Starting", "Stopped", "Completed"]
+    to: "Running"
+    id: running
+  - trigger: state
+    entity_id: !input printer_status
+    from: ["Running", "Pausing"]
+    to: "Paused"
+    id: paused
+  - trigger: state
+    entity_id: !input printer_status
+    from: ["Starting", "Running", "Pausing", "Paused", "Resuming", "Recovering", "Stopping", "Finishing"]
+    to: "Stopped"
+    id: stopped
+  - trigger: state
+    entity_id: !input printer_status
+    from: ["Running", "Finishing", "Paused", "Resuming", "Recovering"]
+    to: "Completed"
+    id: completed
+  - trigger: state
+    entity_id: !input printer_status
+    from: ["Starting", "Running", "Pausing", "Paused", "Resuming", "Recovering", "Stopping", "Finishing"]
+    to: "Idle"
+    id: idle
+
+  # Reconcile helpers even for transitions that should not send a notification.
+  - trigger: state
+    entity_id: !input printer_status
+    to: ["Idle", "Starting", "Running", "Pausing", "Paused", "Resuming", "Recovering", "Stopping", "Finishing", "Stopped", "Completed"]
+    id: sync
+  - trigger: homeassistant
+    event: start
+    id: sync
+
+variables:
+  printer_status: !input printer_status
+  notification_helpers: !input notification_helpers
+  active_helpers: !input active_helpers
+  alert_running: !input alert_running
+  alert_paused: !input alert_paused
+  alert_stopped: !input alert_stopped
+  alert_completed: !input alert_completed
+  alert_idle: !input alert_idle
+  notify_service: !input notify_action
+  quiet_enabled: !input quiet_enabled
+  quiet_start: !input quiet_start
+  weekday_end: !input weekday_end
+  weekend_end: !input weekend_end
+  daytime_critical: !input daytime_critical
+  paused_volume: !input paused_volume
+  stopped_volume: !input stopped_volume
+  completed_volume: !input completed_volume
+  idle_volume: !input idle_volume
+
+actions:
+  # Synchronize independently of notification permission, event switches, and phone configuration.
+  # Never clear on unavailable/unknown: the printer may still be running.
+  - variables:
+      activity_state: >-
+        {% set status = states(printer_status) %}
+        {{ 'on' if status in ['Starting', 'Running', 'Pausing', 'Paused', 'Resuming', 'Recovering', 'Stopping', 'Finishing']
+           else 'off' if status in ['Idle', 'Stopped', 'Completed'] else 'unknown' }}
+  - if:
+      - condition: template
+        value_template: "{{ activity_state in ['on', 'off'] }}"
+    then:
+      - repeat:
+          for_each: "{{ active_helpers | reject('in', notification_helpers) | list }}"
+          sequence:
+            - if:
+                - condition: template
+                  value_template: "{{ states(repeat.item) in ['on', 'off'] and not is_state(repeat.item, activity_state) }}"
+              then:
+                - action: "{{ 'input_boolean.turn_on' if activity_state == 'on' else 'input_boolean.turn_off' }}"
+                  continue_on_error: true
+                  target:
+                    entity_id: "{{ repeat.item }}"
+  # A manual Run actions or a sync event only reconciles helpers; it never sends an alert.
+  - condition: template
+    value_template: >-
+      {{ trigger is defined and trigger.id is defined and
+         trigger.id in ['running', 'paused', 'stopped', 'completed', 'idle'] and
+         notify_service is match('^notify[.]mobile_app_[a-z0-9_]+$') }}
+  - condition: template
+    value_template: >-
+      {{ {'running': alert_running, 'paused': alert_paused, 'stopped': alert_stopped,
+          'completed': alert_completed, 'idle': alert_idle}[trigger.id] }}
+  - condition: template
+    value_template: >-
+      {% set ns = namespace(enabled=true) %}
+      {% for entity in notification_helpers %}
+        {% if not is_state(entity, 'on') %}
+          {% set ns.enabled = false %}
+        {% endif %}
+      {% endfor %}
+      {{ ns.enabled }}
+  - variables:
+      notification_message: >-
+        {{ {'running': '🟢 Printing has started.',
+            'paused': '🟠 Printing paused. Please check the printer.',
+            'stopped': '🔴 The Artisan has stopped during printing. Please check the printer.',
+            'completed': '🟢 The Artisan reports that printing has completed.',
+            'idle': '🔵 Printing has ended and the Artisan is now idle. Please check your print.'}[trigger.id] }}
+      quiet_now: >-
+        {% set local = now() %}
+        {% set current = local.strftime('%H:%M:%S') %}
+        {% set morning = weekend_end if local.weekday() >= 5 else weekday_end %}
+        {{ quiet_enabled and (current >= quiet_start or current < morning) }}
+  - choose:
+      - conditions: "{{ quiet_now }}"
+        sequence:
+          - action: "{{ notify_service }}"
+            data:
+              title: !input notification_title
+              message: "{{ notification_message }}"
+              data:
+                push:
+                  sound: none
+                  interruption-level: passive
+      - conditions: "{{ daytime_critical and trigger.id != 'running' }}"
+        sequence:
+          - action: "{{ notify_service }}"
+            data:
+              title: !input notification_title
+              message: "{{ notification_message }}"
+              data:
+                push:
+                  sound:
+                    name: default
+                    critical: 1
+                    volume: "{{ {'paused': paused_volume, 'stopped': stopped_volume, 'completed': completed_volume, 'idle': idle_volume}[trigger.id] | float / 100 }}"
+    default:
+      - action: "{{ notify_service }}"
+        data:
+          title: !input notification_title
+          message: "{{ notification_message }}"
+          data:
+            push:
+              sound: default
+              interruption-level: active

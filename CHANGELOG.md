@@ -1,4 +1,12 @@
 # Changelog
+## v0.2.2-beta
+- Added an optional iOS print status notification blueprint with configurable quiet hours and daytime Critical Alerts.
+- Added optional existing notification and print-active helpers plus per-event switches.
+- Grouped blueprint settings into sections and added adjustable daytime Critical Alert volume sliders.
+- Documented persistent OrcaSlicer user process presets and experimental plugin status.
+- Existing monitoring engine, MQTT and dashboard installer unchanged.
+- 25 offline tests passed; live blueprint and App upgrade validation pending.
+
 ## v0.2.1-beta
 - Automatic MQTT service discovery and optional manual settings.
 - Optional non-overwriting native dashboard creation using the HA Core proxy and actual registry IDs.

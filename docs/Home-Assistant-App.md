@@ -16,5 +16,10 @@ Add the root repository URL in the App store's custom repositories menu. The App
 ## Upgrade
 Use the App Store update button when the new version appears. Preserve the device ID, printer address and MQTT topic; automatic MQTT is the default. Enable dashboard creation only if you wish to create a new one. See the App Documentation tab for details.
 
+## Optional features after installation
+
+- [iPhone print notifications and configurable quiet hours](Notifications.md): import the blueprint and select your printer and phone. Existing alerts are left alone.
+- [OrcaSlicer job estimates](OrcaSlicer.md): install the matching webhook and save the post-processing command in your Artisan user process preset. This step runs on your slicing computer, even if the monitor runs entirely in HA. A plugin-only setup is not ready yet.
+
 ## Development
 `monitor/` is canonical for both deployments. Run `python tools/sync_app.py` after changing the shared engine; the App directory contains only the allowlisted code, dependencies, license and template for its Docker build context. Commit both. Do not commit runtime config, credentials, webhook IDs, logs or generated dashboards. Additive tests: `python -m unittest discover -s tests -v`.
