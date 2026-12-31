@@ -20,6 +20,13 @@ BlueprintLoader.add_constructor("!input", lambda loader, node: ("input", loader.
 ENV = NativeEnvironment()
 ENV.tests["match"] = lambda value, pattern: bool(re.match(pattern, value))
 BLUEPRINT = yaml.load(PATH.read_text(encoding="utf-8"), Loader=BlueprintLoader)
+SECTIONS = BLUEPRINT["blueprint"]["input"]
+INPUTS = {key: value for key, value in SECTIONS.items() if "input" not in value}
+for section in SECTIONS.values():
+    if "input" in section:
+        INPUTS.update(section["input"])
+VOLUMES = {key: INPUTS[key]["default"] for key in
+           ("paused_volume", "stopped_volume", "completed_volume", "idle_volume")}
 
 
 def render(template, **variables):
@@ -33,7 +40,7 @@ def event_ids(*states):
 
 class NotificationTests(unittest.TestCase):
     def test_inputs(self):
-        inputs = BLUEPRINT["blueprint"]["input"]
+        inputs = INPUTS
         refs = set(re.findall(r"!input ([a-z_]+)", PATH.read_text(encoding="utf-8")))
         self.assertEqual(refs, set(inputs))
         self.assertEqual(inputs["daytime_critical"]["default"], False)
@@ -82,7 +89,7 @@ class NotificationTests(unittest.TestCase):
             trigger = SimpleNamespace(id=event)
             self.assertTrue(render(critical["conditions"], daytime_critical=True, trigger=trigger))
             self.assertFalse(render(critical["conditions"], daytime_critical=False, trigger=trigger))
-            self.assertAlmostEqual(render(push["sound"]["volume"], trigger=trigger), volume)
+            self.assertAlmostEqual(render(push["sound"]["volume"], trigger=trigger, **VOLUMES), volume)
         self.assertFalse(render(critical["conditions"], daytime_critical=True, trigger=SimpleNamespace(id="running")))
         self.assertEqual(actions["default"][0]["data"]["data"]["push"]["interruption-level"], "active")
 
@@ -94,7 +101,7 @@ class NotificationTests(unittest.TestCase):
         self.assertFalse(render(cond, notify_service="notify.mobile_app_test_phone"))
 
     def test_optional_helpers(self):
-        inputs = BLUEPRINT["blueprint"]["input"]
+        inputs = INPUTS
         for key in ("notification_helpers", "active_helpers"):
             self.assertEqual(inputs[key]["default"], [])
             self.assertTrue(inputs[key]["selector"]["entity"]["multiple"])
@@ -132,6 +139,20 @@ class NotificationTests(unittest.TestCase):
         condition = BLUEPRINT["actions"][3]["value_template"]
         flags = {f"alert_{event}": True for event in ("running", "paused", "stopped", "completed", "idle")}
         for event in ("running", "paused", "stopped", "completed", "idle"):
-            self.assertTrue(BLUEPRINT["blueprint"]["input"][f"alert_{event}"]["default"])
+            self.assertTrue(INPUTS[f"alert_{event}"]["default"])
             self.assertTrue(render(condition, trigger=SimpleNamespace(id=event), **flags))
             self.assertFalse(render(condition, trigger=SimpleNamespace(id=event), **{**flags, f"alert_{event}": False}))
+
+    def test_input_sections_and_adjustable_volumes(self):
+        self.assertEqual(set(SECTIONS) - set(INPUTS), {"existing_helpers", "event_settings", "quiet_settings", "daytime_settings"})
+        for section in SECTIONS.values():
+            if section.get("collapsed"):
+                self.assertTrue(all("default" in item for item in section["input"].values()))
+        critical = BLUEPRINT["actions"][-1]["choose"][1]["sequence"][0]["data"]["data"]["push"]["sound"]
+        for event, key in [("paused", "paused_volume"), ("stopped", "stopped_volume"),
+                           ("completed", "completed_volume"), ("idle", "idle_volume")]:
+            bounds = INPUTS[key]["selector"]["number"]
+            self.assertEqual((bounds["min"], bounds["max"]), (1, 100))
+            for percent in (1, 37, 100):
+                self.assertAlmostEqual(render(critical["volume"], trigger=SimpleNamespace(id=event),
+                                             **{**VOLUMES, key: percent}), percent / 100)

@@ -27,79 +27,143 @@ blueprint:
       default: Snapmaker Artisan
       selector:
         text: {}
-    notification_helpers:
-      name: Printer notifications on/off helper (optional)
-      description: Select existing input booleans that must all be on to send alerts. Leave empty to always allow enabled alerts.
-      default: []
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - domain: input_boolean
-    active_helpers:
-      name: Print active helper (optional)
-      description: >-
-        Select existing input booleans to keep synchronized with printer status.
-        Do not select the notification on/off helper here.
-      default: []
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - domain: input_boolean
-    alert_running:
-      name: Notify when printing starts
-      default: true
-      selector:
-        boolean: {}
-    alert_paused:
-      name: Notify when printing pauses
-      default: true
-      selector:
-        boolean: {}
-    alert_stopped:
-      name: Notify when printing stops
-      default: true
-      selector:
-        boolean: {}
-    alert_completed:
-      name: Notify when printing completes
-      default: true
-      selector:
-        boolean: {}
-    alert_idle:
-      name: Notify when printing ends without confirmed completion
-      default: true
-      selector:
-        boolean: {}
-    quiet_enabled:
-      name: Enable quiet hours
-      default: true
-      selector:
-        boolean: {}
-    quiet_start:
-      name: Quiet hours start (every evening)
-      default: "22:00:00"
-      selector:
-        time: {}
-    weekday_end:
-      name: Monday to Friday morning
-      default: "08:00:00"
-      selector:
-        time: {}
-    weekend_end:
-      name: Saturday and Sunday morning
-      default: "09:30:00"
-      selector:
-        time: {}
-    daytime_critical:
-      name: Override silent mode during the day
-      description: >-
-        Use iOS Critical Alerts for pause, stop and end events outside quiet hours.
-        Requires permission on the phone. Start alerts remain ordinary.
-      default: false
-      selector:
-        boolean: {}
+    existing_helpers:
+      name: Existing dashboard helpers
+      icon: mdi:toggle-switch-outline
+      collapsed: true
+      input:
+        notification_helpers:
+          name: Printer notifications on/off helper (optional)
+          description: Select existing input booleans that must all be on to send alerts. Leave empty to always allow enabled alerts.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: input_boolean
+        active_helpers:
+          name: Print active helper (optional)
+          description: >-
+            Select existing input booleans to keep synchronized with printer status.
+            Do not select the notification on/off helper here.
+          default: []
+          selector:
+            entity:
+              multiple: true
+              filter:
+                - domain: input_boolean
+    event_settings:
+      name: Print notifications
+      icon: mdi:bell-outline
+      collapsed: true
+      input:
+        alert_running:
+          name: Notify when printing starts
+          default: true
+          selector:
+            boolean: {}
+        alert_paused:
+          name: Notify when printing pauses
+          default: true
+          selector:
+            boolean: {}
+        alert_stopped:
+          name: Notify when printing stops
+          default: true
+          selector:
+            boolean: {}
+        alert_completed:
+          name: Notify when printing completes
+          default: true
+          selector:
+            boolean: {}
+        alert_idle:
+          name: Notify when printing ends without confirmed completion
+          default: true
+          selector:
+            boolean: {}
+    quiet_settings:
+      name: Quiet hours
+      icon: mdi:weather-night
+      collapsed: false
+      input:
+        quiet_enabled:
+          name: Enable quiet hours
+          default: true
+          selector:
+            boolean: {}
+        quiet_start:
+          name: Quiet hours start (every evening)
+          default: "22:00:00"
+          selector:
+            time: {}
+        weekday_end:
+          name: Monday to Friday morning
+          default: "08:00:00"
+          selector:
+            time: {}
+        weekend_end:
+          name: Saturday and Sunday morning
+          default: "09:30:00"
+          selector:
+            time: {}
+    daytime_settings:
+      name: Daytime Critical Alerts
+      icon: mdi:volume-high
+      collapsed: true
+      input:
+        daytime_critical:
+          name: Override silent mode during the day
+          description: >-
+            Use iOS Critical Alerts for pause, stop and end events outside quiet hours.
+            Requires permission on the phone. Start alerts remain ordinary.
+          default: false
+          selector:
+            boolean: {}
+        paused_volume:
+          name: Paused alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 80
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        stopped_volume:
+          name: Stopped alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 100
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        completed_volume:
+          name: Completed alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 50
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
+        idle_volume:
+          name: Unconfirmed idle alert volume
+          description: Applies only when daytime Critical Alerts are enabled.
+          default: 50
+          selector:
+            number:
+              min: 1
+              max: 100
+              step: 1
+              unit_of_measurement: "%"
+              mode: slider
 
 mode: queued
 max: 20
@@ -154,6 +218,10 @@ variables:
   weekday_end: !input weekday_end
   weekend_end: !input weekend_end
   daytime_critical: !input daytime_critical
+  paused_volume: !input paused_volume
+  stopped_volume: !input stopped_volume
+  completed_volume: !input completed_volume
+  idle_volume: !input idle_volume
 
 actions:
   # Synchronize independently of notification permission, event switches, and phone configuration.
@@ -231,7 +299,7 @@ actions:
                   sound:
                     name: default
                     critical: 1
-                    volume: "{{ {'paused': 0.8, 'stopped': 1.0, 'completed': 0.5, 'idle': 0.5}[trigger.id] }}"
+                    volume: "{{ {'paused': paused_volume, 'stopped': stopped_volume, 'completed': completed_volume, 'idle': idle_volume}[trigger.id] | float / 100 }}"
     default:
       - action: "{{ notify_service }}"
         data:

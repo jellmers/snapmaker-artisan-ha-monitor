@@ -2,6 +2,7 @@
 - Optional iOS print notification blueprint (configured in HA Automations, not automatically installed).
 - Configurable quiet hours, separate weekday/weekend morning cutoffs, optional daytime Critical Alerts.
 - Optional existing notification and print-active helpers, plus individual event toggles.
+- Grouped settings and adjustable daytime Critical Alert volumes.
 - Improved OrcaSlicer process preset instructions; existing metadata script remains required.
 - Monitoring engine, dashboard installer and MQTT setup unchanged. Live blueprint testing pending.
 
